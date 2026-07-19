@@ -1,0 +1,4 @@
+[core]
+    remote = mystorage
+['remote "mystorage"']
+    url = C:\Users\ASUS\Desktop\G_project\data\dvc_storage
