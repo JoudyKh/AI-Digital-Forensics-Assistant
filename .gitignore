@@ -1,2 +1,10 @@
 # data/processed
-data/raw
+
+data/r4.2
+data/answers
+# secrets
+.env
+
+# python
+__pycache__/
+*.py[cod]
