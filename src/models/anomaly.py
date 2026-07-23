@@ -57,7 +57,8 @@ def _per_user_zscore(df, X):
     return Z.fillna(0.0)                    # users with a single day -> 0 deviation
 
 
-def run_anomaly_detection(contamination=0.01, n_estimators=200, per_user=True,
+def run_anomaly_detection(contamination=0.01, n_estimators=100, max_samples=512,
+                          max_features=0.8, per_user=True,
                           build_run_id=None, seed=42, progress=print):
     """Train Isolation Forest, score every user-day, evaluate, and store results."""
     df = load_features(build_run_id)
@@ -76,7 +77,8 @@ def run_anomaly_detection(contamination=0.01, n_estimators=200, per_user=True,
 
     # ---- train UNSUPERVISED (y is never passed here) -----------------------
     progress("Training Isolation Forest (unsupervised) ...")
-    model = IsolationForest(n_estimators=n_estimators, contamination=contamination,
+    model = IsolationForest(n_estimators=n_estimators, max_samples=max_samples,
+                            max_features=max_features, contamination=contamination,
                             random_state=seed, n_jobs=-1)
     model.fit(Xs)
 
@@ -97,11 +99,14 @@ def run_anomaly_detection(contamination=0.01, n_estimators=200, per_user=True,
     progress("ROC-AUC={roc_auc:.3f}  PR-AUC={pr_auc:.3f}  "
              "precision={precision:.3f}  recall={recall:.3f}  F1={f1:.3f}".format(**metrics))
 
-    _store(df, scores, flagged, contamination, n_estimators, threshold, metrics)
+    params = {"contamination": contamination, "n_estimators": n_estimators,
+              "max_samples": max_samples, "max_features": max_features,
+              "per_user": per_user}
+    _store(df, scores, flagged, params, threshold, metrics)
     return metrics
 
 
-def _store(df, scores, flagged, contamination, n_estimators, threshold, metrics):
+def _store(df, scores, flagged, params, threshold, metrics):
     """Persist the model run and its per-day scores."""
     build_run_id = int(df["build_run_id"].iloc[0])
     with fdb.connection() as conn:
@@ -112,11 +117,10 @@ def _store(df, scores, flagged, contamination, n_estimators, threshold, metrics)
                      precision_val, recall_val, f1_val, threshold, notes)
                 VALUES ('isolation_forest', %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING id
-            """, (build_run_id,
-                  json.dumps({"contamination": contamination, "n_estimators": n_estimators}),
+            """, (build_run_id, json.dumps(params),
                   metrics["roc_auc"], metrics["pr_auc"], metrics["precision"],
                   metrics["recall"], metrics["f1"], threshold,
-                  "unsupervised; labels used for evaluation only"))
+                  "unsupervised; tuned by time-split; labels for evaluation only"))
             model_run_id = cur.fetchone()[0]
 
             rows = list(zip([model_run_id] * len(df),
