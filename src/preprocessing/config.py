@@ -28,6 +28,23 @@ LEAK_DOMAINS = (
     "wikileaks.org", "pastebin.com",
 )
 
+# --- NLP weak-labelling keywords ---------------------------------------------
+# CERT text is synthetic; the real "suspicious" signal is the presence of these
+# planted terms (the report's keyword-based bootstrap when no text labels exist).
+# Matched case-insensitively as whole-ish words against email/file content.
+SUSPICIOUS_KEYWORDS = (
+    "confidential", "password", "transfer", "transfert", "secret", "classified",
+    "wikileaks", "dropbox", "keylogger", "resume", "layoff", "steal", "leak",
+    "proprietary", "insider", "espionage", "sabotage", "salary_list", "salary list",
+)
+
+# How many benign documents to keep per suspicious one, for a balanced corpus.
+BENIGN_PER_SUSPICIOUS = 4
+
+# Upper bound on kept suspicious docs (benign cap = this * BENIGN_PER_SUSPICIOUS).
+# Reservoir-sampled, so memory stays bounded on the multi-GB email stream.
+CORPUS_SUSPICIOUS_CAP = 40_000
+
 # --- file extension buckets ---------------------------------------------------
 DOC_EXTENSIONS = (".doc", ".docx", ".pdf", ".txt", ".xls", ".xlsx", ".ppt", ".pptx", ".csv")
 EXE_EXTENSIONS = (".exe", ".dll", ".bat", ".sh", ".msi", ".scr")
