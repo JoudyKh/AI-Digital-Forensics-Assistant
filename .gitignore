@@ -1,4 +1,5 @@
-r6.2/
-answers/ 
-
-r6.2.tar
+dvc-storage/
+.dvc/cache/
+models/
+data/processed
+data/raw
