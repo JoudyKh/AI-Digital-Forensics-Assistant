@@ -8,3 +8,6 @@ data/answers
 # python
 __pycache__/
 *.py[cod]
+
+# mlflow tracking store (can grow large)
+mlruns/
