@@ -2,4 +2,4 @@
     no_scm = True
     remote = myremote
 ['remote "myremote"']
-    url = C:\Users\ASUS\Desktop\Graduation project\dvc-storage
+    url = gdrive://1W3xiA2tXjq1KyYTRriP40M4YxGuCK8Jn

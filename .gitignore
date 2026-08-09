@@ -1,5 +1,5 @@
 dvc-storage/
 .dvc/cache/
 models/
-data/processed
-data/raw
+data/processed/
+data/raw/
